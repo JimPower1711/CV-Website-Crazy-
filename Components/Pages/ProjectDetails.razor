@@ -1,87 +1,72 @@
 @page "/projects/{Id}"
-
 @using CrazyCV.Models
 @using CrazyCV.Services
 @inject ProjectService ProjectService
 
 <PageTitle>@(project?.Title ?? "Project not found") | Crazy CV</PageTitle>
 
-<section class="project-details">
+<main class="project-details">
+    <a class="back-link" href="/?section=projects#portfolio-explorer">Portfolio index / Projects</a>
 
-    <a class="back-link" href="/?section=projects#portfolio-explorer">
-        ← Back to projects
-    </a>
-
-    @if (project == null)
+    @if (project is null)
     {
-        <h1>Project not found</h1>
-        <p>We couldn't find this project.</p>
+        <p class="section-label">Archive / 404</p>
+        <h1>Project not found.</h1>
+        <p class="description">This case study is not part of the current archive.</p>
     }
     else
     {
-        <p class="section-label">PROJECT OVERVIEW</p>
+        <header class="project-hero">
+            <div class="project-meta">
+                <span>Selected case study</span>
+                <span>@string.Join(" / ", project.Technologies)</span>
+            </div>
+            <h1>@project.Title</h1>
+            <p class="description">@project.Description</p>
+        </header>
 
-        <h1>@project.Title</h1>
-
-        <p class="description">
-            @project.Description
-        </p>
-
-        
-        @if (!string.IsNullOrWhiteSpace(project.Challenge))
+        @if (!string.IsNullOrWhiteSpace(project.ImagePath))
         {
-            <section class="case-study">
-                <h2>The Challenge</h2>
-                <p>@project.Challenge</p>
-            </section>
+            <figure class="project-figure">
+                <img src="@project.ImagePath" alt="@($"{project.Title} interface overview")" />
+                <figcaption><span>Interface study</span><span>JPH / Project archive</span></figcaption>
+            </figure>
         }
 
-        @if (!string.IsNullOrWhiteSpace(project.MyContribution))
-        {
-            <section class="case-study">
-                <h2>My Contribution</h2>
-                <p>@project.MyContribution</p>
-            </section>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(project.LessonsLearned))
-        {
-            <section class="case-study">
-                <h2>What I Learned</h2>
-                <p>@project.LessonsLearned</p>
-            </section>
-        }
-
-
-        <h2>Technologies used</h2>
-
-        <div class="technology-list">
-            @foreach (var technology in project.Technologies)
+        <div class="case-study-grid">
+            @if (!string.IsNullOrWhiteSpace(project.Challenge))
             {
-                <span class="technology-tag">
-                    @technology
-                </span>
+                <section class="case-study"><span>01 / Context</span><h2>The challenge</h2><p>@project.Challenge</p></section>
+            }
+            @if (!string.IsNullOrWhiteSpace(project.MyContribution))
+            {
+                <section class="case-study"><span>02 / Work</span><h2>My contribution</h2><p>@project.MyContribution</p></section>
+            }
+            @if (!string.IsNullOrWhiteSpace(project.LessonsLearned))
+            {
+                <section class="case-study"><span>03 / Reflection</span><h2>What I learned</h2><p>@project.LessonsLearned</p></section>
             }
         </div>
 
+        <section class="technology-section">
+            <div><span>Technical record</span><h2>Technologies used</h2></div>
+            <div class="technology-list">
+                @foreach (var technology in project.Technologies)
+                {
+                    <span class="technology-tag">@technology</span>
+                }
+            </div>
+        </section>
+
         @if (!string.IsNullOrWhiteSpace(project.GitHubUrl))
         {
-            <a class="github-link" href="@project.GitHubUrl" target="_blank" rel="noopener noreferrer">
-                View on GitHub ↗
-            </a>
+            <a class="github-link" href="@project.GitHubUrl" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
         }
     }
-
-</section>
+</main>
 
 @code {
-    [Parameter]
-    public string Id { get; set; } = string.Empty;
-
+    [Parameter] public string Id { get; set; } = string.Empty;
     private Project? project;
-
-    protected override void OnParametersSet()
-    {
-        project = ProjectService.GetById(Id);
-    }
+    protected override void OnParametersSet() => project = ProjectService.GetById(Id);
 }

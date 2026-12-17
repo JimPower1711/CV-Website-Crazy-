@@ -1,19 +1,12 @@
 @using CrazyCV.Models
 @using CrazyCV.Services
-
 @inject ProjectService ProjectService
 
-<section class="portfolio-explorer"
-         id="portfolio-explorer"
-         aria-labelledby="portfolio-explorer-title"
-         aria-live="polite">
+<section class="portfolio-explorer" id="portfolio-explorer" aria-labelledby="portfolio-explorer-title" aria-live="polite">
     <div class="explorer-shell">
         <header class="explorer-header">
-            <div>
-                <p class="explorer-index">@ActiveDetails.Number / Selected chapter</p>
-                <h2 id="portfolio-explorer-title">@ActiveDetails.Title</h2>
-            </div>
-
+            <p class="explorer-index"><span>@ActiveDetails.Number</span> Portfolio chapter / 06</p>
+            <h2 id="portfolio-explorer-title">@ActiveDetails.Title</h2>
             <p class="explorer-introduction">@ActiveDetails.Introduction</p>
         </header>
 
@@ -23,8 +16,7 @@
                 <a href="@GetSectionUrl(section.Id)"
                    class="@(section.Id == ActiveSection ? "active" : null)"
                    aria-current="@(section.Id == ActiveSection ? "page" : null)">
-                    <span>@section.Number</span>
-                    @section.ShortTitle
+                    <span>@section.Number</span><strong>@section.ShortTitle</strong><i aria-hidden="true"></i>
                 </a>
             }
         </nav>
@@ -33,10 +25,10 @@
             @switch (ActiveSection)
             {
                 case PortfolioSection.Projects:
-                    <div class="explorer-project-grid">
-                        @foreach (var projectItem in ProjectService.GetAll())
+                    <div class="explorer-project-list">
+                        @for (var i = 0; i < Projects.Count; i++)
                         {
-                            <ProjectCard Item="@projectItem" @key="projectItem.Id" />
+                            <ProjectCard Item="@Projects[i]" Sequence="@(i + 1)" Featured="@(i == 0)" @key="Projects[i].Id" />
                         }
                     </div>
                     break;
@@ -56,39 +48,24 @@
                 case PortfolioSection.Contact:
                     <div class="contact-layout">
                         <div class="contact-statement">
-                            <span>Open channel / GitHub</span>
-                            <h3>Let's build something worth exploring.</h3>
+                            <span>Open channel / Oslo</span>
+                            <h3>Good ideas deserve a thoughtful conversation.</h3>
                             <p>
-                                GitHub is currently the verified public contact channel.
-                                Email and LinkedIn will be connected when the final profile
-                                information is confirmed.
+                                I’m interested in software, collaborative projects and opportunities
+                                that reward curiosity. GitHub is the verified public channel today.
                             </p>
+                            <p class="contact-note">Email and LinkedIn will be added when the final profile details are confirmed.</p>
                         </div>
 
                         <div class="contact-directory" aria-label="Contact channels">
-                            <a href="https://github.com/JimPower1711"
-                               target="_blank"
-                               rel="noopener noreferrer">
-                                <span><small>01</small><strong>GitHub profile</strong></span>
-                                <span aria-hidden="true">↗</span>
+                            <a href="https://github.com/JimPower1711" target="_blank" rel="noopener noreferrer">
+                                <small>01 / Public profile</small><strong>GitHub</strong><span>Available</span>
                             </a>
-
-                            <a href="https://github.com/JimPower1711/CV-Website-Crazy-"
-                               target="_blank"
-                               rel="noopener noreferrer">
-                                <span><small>02</small><strong>Crazy CV repository</strong></span>
-                                <span aria-hidden="true">↗</span>
+                            <a href="https://github.com/JimPower1711/CV-Website-Crazy-" target="_blank" rel="noopener noreferrer">
+                                <small>02 / Source archive</small><strong>Crazy CV repository</strong><span>Available</span>
                             </a>
-
-                            <div class="contact-pending">
-                                <span><small>03</small><strong>LinkedIn</strong></span>
-                                <em>Not published yet</em>
-                            </div>
-
-                            <div class="contact-pending">
-                                <span><small>04</small><strong>Email</strong></span>
-                                <em>Not published yet</em>
-                            </div>
+                            <div class="contact-pending"><small>03 / Professional network</small><strong>LinkedIn</strong><span>Pending</span></div>
+                            <div class="contact-pending"><small>04 / Direct channel</small><strong>Email</strong><span>Pending</span></div>
                         </div>
                     </div>
                     break;
@@ -97,33 +74,23 @@
                     <div class="about-layout">
                         <div class="about-narrative">
                             <span>Profile / OsloMet 2027</span>
-                            <h3>Curious by default. Deliberate in execution.</h3>
+                            <h3>Curious by default.<br />Deliberate in execution.</h3>
                             <p>
-                                I study Information Technology at OsloMet and use software
-                                projects to turn ideas into practical experiences. My focus
-                                is C#, .NET, problem solving and continuously expanding how
-                                I think about technology.
+                                I study Information Technology at OsloMet and use software projects
+                                to turn ideas into practical experiences. My foundation is C#, .NET,
+                                Python and Java — but the real focus is learning how systems, people
+                                and clear thinking fit together.
                             </p>
+                            <blockquote>“Build to understand. Refine to communicate.”</blockquote>
 
                             <dl>
-                                <div>
-                                    <dt>Current role</dt>
-                                    <dd>Information Technology student</dd>
-                                </div>
-                                <div>
-                                    <dt>Foundation</dt>
-                                    <dd>C# · .NET · Python · Java</dd>
-                                </div>
-                                <div>
-                                    <dt>Graduating</dt>
-                                    <dd>2027</dd>
-                                </div>
+                                <div><dt>Current</dt><dd>Information Technology student</dd></div>
+                                <div><dt>Foundation</dt><dd>C# · .NET · Python · Java</dd></div>
+                                <div><dt>Graduating</dt><dd>2027 / OsloMet</dd></div>
                             </dl>
                         </div>
 
-                        <div class="about-identity">
-                            <IdentityCard />
-                        </div>
+                        <div class="about-identity"><IdentityCard /></div>
                     </div>
                     break;
             }
@@ -132,29 +99,20 @@
 </section>
 
 @code {
-    [Parameter]
-    public PortfolioSection ActiveSection { get; set; } = PortfolioSection.About;
+    [Parameter] public PortfolioSection ActiveSection { get; set; } = PortfolioSection.About;
+    private IReadOnlyList<Project> Projects => ProjectService.GetAll();
 
     private static readonly SectionLink[] Sections =
     {
-        new(PortfolioSection.About, "01", "About", "About", "The person behind the work, presented through the existing digital identity card."),
-        new(PortfolioSection.Projects, "02", "Projects", "Selected projects", "A focused selection of software projects, technical challenges and lessons learned."),
-        new(PortfolioSection.Skills, "03", "Skills", "Skills & technology", "An interactive overview of the languages, frameworks and tools currently in use."),
-        new(PortfolioSection.Experience, "04", "Journey", "Experience & education", "The work, education and milestones shaping my development as an IT professional."),
-        new(PortfolioSection.Beyond, "05", "Beyond", "Beyond the Code", "Training, gaming and the interests that influence how I learn, create and solve problems."),
-        new(PortfolioSection.Contact, "06", "Contact", "Contact", "Verified channels for following the work and starting a conversation.")
+        new(PortfolioSection.About, "01", "About", "About / Identity", "The person, principles and perspective behind the work."),
+        new(PortfolioSection.Projects, "02", "Projects", "Selected work", "Two projects explored as working systems — including the problem, contribution and lessons."),
+        new(PortfolioSection.Skills, "03", "Skills", "Technical index", "A periodic reference system for the languages, frameworks and tools currently in practice."),
+        new(PortfolioSection.Experience, "04", "Journey", "Experience / Education", "A chronological record of the environments, responsibilities and studies shaping my development."),
+        new(PortfolioSection.Beyond, "05", "Beyond", "Beyond the code", "The interests and personal disciplines that influence how I learn, create and solve problems."),
+        new(PortfolioSection.Contact, "06", "Contact", "Start a conversation", "Verified channels for following the work and making a thoughtful connection.")
     };
 
-    private SectionLink ActiveDetails =>
-        Sections.First(section => section.Id == ActiveSection);
-
-    private static string GetSectionUrl(PortfolioSection section) =>
-        $"/?section={section.ToSlug()}#portfolio-explorer";
-
-    private sealed record SectionLink(
-        PortfolioSection Id,
-        string Number,
-        string ShortTitle,
-        string Title,
-        string Introduction);
+    private SectionLink ActiveDetails => Sections.First(section => section.Id == ActiveSection);
+    private static string GetSectionUrl(PortfolioSection section) => $"/?section={section.ToSlug()}#portfolio-explorer";
+    private sealed record SectionLink(PortfolioSection Id, string Number, string ShortTitle, string Title, string Introduction);
 }

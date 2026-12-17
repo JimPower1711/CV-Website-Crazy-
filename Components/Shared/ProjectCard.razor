@@ -1,86 +1,43 @@
-
 @using CrazyCV.Models
 
-<article class="project-card" id="@($"project-{Item.Id}")">
-
-    <!-- PROJECT IMAGE -->
-
-    @if (!string.IsNullOrWhiteSpace(Item.ImagePath))
-    {
-        <a href="@($"/projects/{Item.Id}")"
-           class="project-image-link"
-           aria-label="@($"View {Item.Title}")">
-
-            <img src="@Item.ImagePath"
-                 alt="@($"{Item.Title} project preview")"
-                 class="project-image"
-                 loading="lazy" />
-
+<article class="project-card @(Featured ? "featured" : null)" id="@($"project-{Item.Id}")">
+    <div class="project-media">
+        <a href="@($"/projects/{Item.Id}")" aria-label="View @Item.Title case study">
+            @if (!string.IsNullOrWhiteSpace(Item.ImagePath))
+            {
+                <img src="@Item.ImagePath" alt="@($"{Item.Title} project preview")" loading="lazy" />
+            }
         </a>
-    }
-
-    <!-- PROJECT CONTENT -->
-
-    <div class="project-content">
-
-        <span class="project-label">
-            SELECTED PROJECT
-        </span>
-
-        <h3>@Item.Title</h3>
-
-        <p class="project-description">
-            @Item.Description
-        </p>
-
-        <!-- TECHNOLOGIES -->
-
-        <div class="project-technologies">
-
-            @foreach (var technology in Item.Technologies)
-            {
-                <span class="project-tech"
-                      @key="technology">
-                    @technology
-                </span>
-            }
-
-        </div>
-
-        <!-- PROJECT LINKS -->
-
-        <div class="project-links">
-
-            <a href="@($"/projects/{Item.Id}")"
-               class="project-details-link">
-
-                Explore project ↗
-
-            </a>
-
-            @if (!string.IsNullOrWhiteSpace(Item.GitHubUrl))
-            {
-                <a href="@Item.GitHubUrl"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="project-github-link">
-
-                    GitHub ↗
-
-                </a>
-            }
-
-        </div>
-
+        <span class="project-sequence">@Sequence.ToString("00")</span>
+        <span class="project-image-note">Interface capture / Selected work</span>
     </div>
 
+    <div class="project-content">
+        <header>
+            <span>@(Featured ? "Primary study" : "Machine learning study")</span>
+            <span>@string.Join(" / ", Item.Technologies)</span>
+        </header>
+
+        <h3>@Item.Title</h3>
+        <p class="project-description">@Item.Description</p>
+
+        <dl>
+            <div><dt>Challenge</dt><dd>@Item.Challenge</dd></div>
+            <div><dt>Contribution</dt><dd>@Item.MyContribution</dd></div>
+        </dl>
+
+        <div class="project-links">
+            <a href="@($"/projects/{Item.Id}")">View case study</a>
+            @if (!string.IsNullOrWhiteSpace(Item.GitHubUrl))
+            {
+                <a href="@Item.GitHubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
+            }
+        </div>
+    </div>
 </article>
 
 @code {
-
-    // Project passed from Home.razor
-
-    [Parameter]
-    public Project Item { get; set; } = default!;
-
+    [Parameter, EditorRequired] public Project Item { get; set; } = default!;
+    [Parameter] public int Sequence { get; set; }
+    [Parameter] public bool Featured { get; set; }
 }

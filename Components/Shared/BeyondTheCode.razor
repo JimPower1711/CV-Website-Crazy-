@@ -1,114 +1,49 @@
-
 <section class="beyond" id="beyond">
-
     @if (!Embedded)
     {
-        <p class="section-label">05 / BEYOND THE CODE</p>
-
-        <h2>There's more to my story.</h2>
-
-        <p class="beyond-intro">
-            A few things that inspire me outside of technology.
-        </p>
+        <p class="section-label">Personal index / 05</p>
+        <h2>There’s more to the story.</h2>
     }
 
-    <div class="interest-grid">
-
-        @foreach (var interest in interests)
-        {
-            <button type="button"
-                    @key="interest.Id"
-                    class="interest-card @(selectedId == interest.Id ? "selected" : "")"
-                    aria-pressed="@(selectedId == interest.Id)"
-                    @onclick="() => SelectInterest(interest.Id)">
-
-                <span class="interest-number">
-                    @interest.Number
-                </span>
-
-                <span class="interest-icon" aria-hidden="true">
-                    @interest.Icon
-                </span>
-
-                <strong>@interest.Title</strong>
-
-                <span class="interest-arrow" aria-hidden="true">
-                    ↗
-                </span>
-
-            </button>
-        }
-
-    </div>
-
-    @if (SelectedInterest is Interest selectedInterest)
-    {
-        <div class="interest-detail">
-
-            <span class="detail-category">
-                @selectedInterest.Category
-            </span>
-
-            <h3>@selectedInterest.Title</h3>
-
-            <p>@selectedInterest.Description</p>
-
+    <div class="beyond-layout">
+        <div class="interest-index" role="group" aria-label="Personal interests">
+            @foreach (var interest in interests)
+            {
+                <button type="button" @key="interest.Id" class="interest-card @(selectedId == interest.Id ? "selected" : null)"
+                        aria-pressed="@(selectedId == interest.Id)" @onclick="() => SelectInterest(interest.Id)">
+                    <span class="interest-number">@interest.Number</span>
+                    <strong>@interest.Title</strong>
+                    <span class="interest-discipline">@interest.Category</span>
+                    <span class="interest-symbol" aria-hidden="true">@interest.Symbol</span>
+                </button>
+            }
         </div>
-    }
 
+        @if (SelectedInterest is Interest selectedInterest)
+        {
+            <div class="interest-detail" aria-live="polite">
+                <span class="detail-category">Personal file / @selectedInterest.Number</span>
+                <div class="detail-symbol" aria-hidden="true">@selectedInterest.Symbol</div>
+                <h3>@selectedInterest.Heading</h3>
+                <p>@selectedInterest.Description</p>
+                <footer><span>@selectedInterest.Category</span><span>Outside the screen</span></footer>
+            </div>
+        }
+    </div>
 </section>
 
 @code {
-    [Parameter]
-    public bool Embedded { get; set; }
+    [Parameter] public bool Embedded { get; set; }
 
-
-    private record Interest(
-        string Id,
-        string Number,
-        string Icon,
-        string Title,
-        string Category,
-        string Description
-    );
-
+    private record Interest(string Id, string Number, string Symbol, string Title, string Category, string Heading, string Description);
     private readonly List<Interest> interests = new()
     {
-        new(
-            "training",
-            "01",
-            "◆",
-            "Training",
-            "DISCIPLINE",
-            "Strength training has taught me the value of consistency, dedication and continuous improvement."
-        ),
-
-        new(
-            "gaming",
-            "02",
-            "⌘",
-            "Gaming",
-            "STRATEGY",
-            "I enjoy gaming for its creativity, problem solving, strategy and the opportunity to explore new worlds."
-        ),
-
-        new(
-            "heroes",
-            "03",
-            "✦",
-            "Superheroes",
-            "INSPIRATION",
-            "Superhero stories inspire me through their characters, creativity and themes of personal growth."
-        )
+        new("training", "01", "△", "Training", "Discipline", "Progress is built in repetitions.", "Strength training has taught me the value of consistency, patience and small improvements that compound over time."),
+        new("gaming", "02", "□", "Gaming", "Strategy", "Systems become worlds.", "I enjoy games for their creativity, problem solving and the way rules, feedback and interaction can create memorable experiences."),
+        new("heroes", "03", "◇", "Superheroes", "Inspiration", "Hope is an active choice.", "Superhero stories interest me through their characters, visual identities and themes of responsibility, growth and choosing to help.")
     };
 
     private string selectedId = "training";
-
-    private Interest? SelectedInterest =>
-        interests.FirstOrDefault(i => i.Id == selectedId);
-
-    private void SelectInterest(string id)
-    {
-        selectedId = id;
-    }
+    private Interest? SelectedInterest => interests.FirstOrDefault(i => i.Id == selectedId);
+    private void SelectInterest(string id) => selectedId = id;
 }

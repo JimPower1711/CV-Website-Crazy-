@@ -1,210 +1,86 @@
 @using CrazyCV.Models
 @using CrazyCV.Services
-
 @inject PersonalInterestService InterestService
 
 <div class="identity-component">
+    <div class="identity-hardware" aria-hidden="true"><span></span></div>
 
-    <!-- HANGING STRAP -->
-
-    <div class="identity-strap" aria-hidden="true"></div>
-
-    <!-- IDENTITY CARD -->
-
-    <div class="identity-card" @onclick="FlipCard">
-
-        <div class="identity-card-inner @(isFlipped ? "flipped" : "")">
-
-            <!-- ========================= -->
-            <!-- FRONT: PROFESSIONAL SIDE -->
-            <!-- ========================= -->
-
+    <div class="identity-card">
+        <div class="identity-card-inner @(isFlipped ? "flipped" : null)">
             <section class="identity-face identity-front" aria-hidden="@isFlipped">
+                <header class="identity-top">
+                    <span>JPH / Personal identity</span><span>Valid · 2026</span>
+                </header>
 
-                <div class="identity-top">
-                    <span>JPH / DIGITAL IDENTITY</span>
-                    <span>✦</span>
+                <div class="portrait-frame">
+                    <img src="/images/projects/crazycv-avatar.png" alt="Portrait of Jonas Palmgren Hesmyr" loading="lazy" />
+                    <span aria-hidden="true">JPH</span>
                 </div>
 
-                <div class="identity-content">
-
-                    <h3>What I am.</h3>
-
-                    <p class="identity-name">
-                        Jonas Palmgren Hesmyr
-                    </p>
-
-                    <div class="identity-facts">
-
-                        <div>
-                            <span>01</span>
-                            <strong>IT Student</strong>
-                            <small>OsloMet · Class of 2027</small>
-                        </div>
-
-                        <div>
-                            <span>02</span>
-                            <strong>Developer</strong>
-                            <small>C# · .NET · Python · Java</small>
-                        </div>
-
-                        <div>
-                            <span>03</span>
-                            <strong>Problem Solver</strong>
-                            <small>
-                                Curious, driven and always learning
-                            </small>
-                        </div>
-
-                    </div>
-
+                <div class="identity-title">
+                    <span>IT student / Developer</span>
+                    <h3>Jonas Palmgren<br />Hesmyr</h3>
                 </div>
 
-               
-                <div class="identity-footer">
-                    <span>PROFESSIONAL / 01</span>
+                <dl class="identity-facts">
+                    <div><dt>Base</dt><dd>Oslo, Norway</dd></div>
+                    <div><dt>Study</dt><dd>OsloMet · 2027</dd></div>
+                    <div><dt>Stack</dt><dd>C# · .NET · Python</dd></div>
+                </dl>
 
-                    <button type="button" class="identity-flip-hint" disabled="@isFlipped" @onclick="FlipCard"
-                            @onclick:stopPropagation="true">
-                        ↻ Flip card
-                    </button>
-                </div>
-
-
+                <footer class="identity-footer">
+                    <span>Professional / 01</span>
+                    <button type="button" disabled="@isFlipped" @onclick="FlipCard">View personal side</button>
+                </footer>
             </section>
-
-
-            <!-- ========================= -->
-            <!-- BACK: PERSONAL SIDE -->
-            <!-- ========================= -->
 
             <section class="identity-face identity-back" aria-hidden="@(!isFlipped)">
+                <header class="identity-top">
+                    <span>JPH / Personal file</span><span>Side B</span>
+                </header>
 
-                <div class="identity-top">
-                    <span>JPH / PERSONAL FILE</span>
-                    <span>✦</span>
+                <div class="identity-back-intro">
+                    <span>Beyond the code</span>
+                    <h3>What keeps me moving.</h3>
                 </div>
 
-                <div class="identity-content">
-
-                    <h3>Beyond the Code.</h3>
-
-                    <p class="identity-name">
-                        A little more about what drives me.
-                    </p>
-
-                    <!-- DYNAMIC INTEREST BUTTONS -->
-
-                    <div class="interest-tabs" @onclick:stopPropagation="true">
-
-                        @foreach (var interestItem in Interests)
-                        {
-                            <button type="button" @key="interestItem.Id" disabled="@(!isFlipped)"
-                                    class="interest-tab @(selectedInterestId == interestItem.Id ? "active" : "")"
-                                    aria-pressed="@(selectedInterestId == interestItem.Id)"
-                                    @onclick="() => SelectInterest(interestItem.Id)">
-
-                                <span aria-hidden="true">
-                                    @interestItem.Icon
-                                </span>
-
-                                <small>@interestItem.Title</small>
-
-                            </button>
-                        }
-
-                    </div>
-
-
-                    <!-- SELECTED INTEREST DETAILS -->
-
-                    @if (SelectedInterest is PersonalInterest selectedInterest)
+                <div class="interest-tabs">
+                    @foreach (var interestItem in Interests)
                     {
-                        <div class="interest-story" aria-live="polite">
-
-                            <span class="story-label">
-                                PERSONAL / @selectedInterest.Title.ToUpperInvariant()
-                            </span>
-
-                            <h4>@selectedInterest.Heading</h4>
-
-                            <p>@selectedInterest.Description</p>
-
-                        </div>
+                        <button type="button" @key="interestItem.Id" disabled="@(!isFlipped)"
+                                class="interest-tab @(selectedInterestId == interestItem.Id ? "active" : null)"
+                                aria-pressed="@(selectedInterestId == interestItem.Id)"
+                                @onclick="() => SelectInterest(interestItem.Id)">
+                            <span>@GetInterestIndex(interestItem)</span><strong>@interestItem.Title</strong>
+                        </button>
                     }
-
                 </div>
 
-                
-                <div class="identity-footer">
-                    <span>PERSONAL / 02</span>
+                @if (SelectedInterest is PersonalInterest selectedInterest)
+                {
+                    <div class="interest-story" aria-live="polite">
+                        <span>Personal note / @selectedInterest.Title</span>
+                        <h4>@selectedInterest.Heading</h4>
+                        <p>@selectedInterest.Description</p>
+                    </div>
+                }
 
-                    <button type="button" class="identity-flip-hint" disabled="@(!isFlipped)" @onclick="FlipCard"
-                            @onclick:stopPropagation="true">
-                        ↻ Flip card
-                    </button>
-                </div>
-
-
+                <footer class="identity-footer">
+                    <span>Personal / 02</span>
+                    <button type="button" disabled="@(!isFlipped)" @onclick="FlipCard">Return to profile</button>
+                </footer>
             </section>
-
         </div>
-
     </div>
 </div>
 
-
 @code {
-
-    // =========================
-    // COMPONENT STATE
-    // =========================
-
-    private bool isFlipped = false;
-
+    private bool isFlipped;
     private string? selectedInterestId;
-
-
-    // =========================
-    // DATA FROM SERVICE
-    // =========================
-
-    private IReadOnlyList<PersonalInterest> Interests =>
-        InterestService.GetAll();
-
-
-    // =========================
-    // SELECTED INTEREST (LINQ)
-    // =========================
-
-    private PersonalInterest? SelectedInterest =>
-        Interests.FirstOrDefault(
-            item => item.Id == selectedInterestId
-        );
-
-
-    // =========================
-    // COMPONENT LIFECYCLE
-    // =========================
-
-    protected override void OnInitialized()
-    {
-        selectedInterestId = Interests.FirstOrDefault()?.Id;
-    }
-
-
-    // =========================
-    // COMPONENT METHODS
-    // =========================
-
-    private void FlipCard()
-    {
-        isFlipped = !isFlipped;
-    }
-
-
-    private void SelectInterest(string id)
-    {
-        selectedInterestId = id;
-    }
+    private IReadOnlyList<PersonalInterest> Interests => InterestService.GetAll();
+    private PersonalInterest? SelectedInterest => Interests.FirstOrDefault(item => item.Id == selectedInterestId);
+    protected override void OnInitialized() => selectedInterestId = Interests.FirstOrDefault()?.Id;
+    private void FlipCard() => isFlipped = !isFlipped;
+    private void SelectInterest(string id) => selectedInterestId = id;
+    private string GetInterestIndex(PersonalInterest interest) => (Interests.ToList().IndexOf(interest) + 1).ToString("00");
 }

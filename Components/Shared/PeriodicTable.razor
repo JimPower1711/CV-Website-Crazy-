@@ -1,138 +1,94 @@
 @using CrazyCV.Models
 
-
-
 <section class="skills" id="skills">
-
     @if (!Embedded)
     {
-        <p class="skills-label">01 / TECH STACK</p>
+        <p class="skills-label">Technical index / 03</p>
         <h2>The periodic table of my stack.</h2>
     }
 
-
-    <div class="category-filters">
-
-        @foreach (var category in categories)
-        {
-            <button type="button" class="filter-button @(selectedCategory == category ? "active" : "")"
-                    @onclick="() => SelectCategory(category)">
-                @category
-            </button>
-        }
-
-    </div>
-
-    
-    <div class="skill-grid">
-
-        @foreach (var skill in FilteredSkills)
-        {
-            <button class="skill-tile" type="button" @onclick="() => SelectSkill(skill)">
-
-                <span class="skill-symbol">
-                    @skill.Symbol
-                </span>
-
-                <span class="skill-name">
-                    @skill.Name
-                </span>
-
-            </button>
-        }
-
-    </div>
-
-    
-    @if (selectedSkill != null)
-    {
-        <div class="skill-detail">
-
-            <h3>@selectedSkill.Name</h3>
-
-            <p>@selectedSkill.Description</p>
-
-            @if (selectedSkill.ProjectId != null)
-            {
-                <a class="skill-project-link" href="@($"/?section=projects#project-{selectedSkill.ProjectId}")">
-
-                    <span>
-                        Used in: @selectedSkill.ProjectName
-                    </span>
-
-                    <span aria-hidden="true">↗</span>
-
-                </a>
-            }
-
+    <div class="skills-toolbar">
+        <div class="skills-legend">
+            <span>JPH / Technical reference system</span>
+            <span>@FilteredSkills.Count().ToString("00") entries</span>
         </div>
-    }
 
+        <div class="category-filters" aria-label="Filter skills by category">
+            @foreach (var category in categories)
+            {
+                <button type="button" class="filter-button @(selectedCategory == category ? "active" : null)"
+                        aria-pressed="@(selectedCategory == category)" @onclick="() => SelectCategory(category)">
+                    @category
+                </button>
+            }
+        </div>
+    </div>
 
+    <div class="skills-workbench">
+        <div class="skill-grid">
+            @foreach (var skill in FilteredSkills)
+            {
+                <button class="skill-tile @(selectedSkill == skill ? "selected" : null)" type="button"
+                        aria-pressed="@(selectedSkill == skill)" @onclick="() => SelectSkill(skill)">
+                    <span class="skill-atomic">@GetIndex(skill)</span>
+                    <span class="skill-symbol">@skill.Symbol</span>
+                    <span class="skill-name">@skill.Name</span>
+                    <span class="skill-category">@skill.Category</span>
+                </button>
+            }
+        </div>
+
+        <aside class="skill-detail" aria-live="polite">
+            @if (selectedSkill is not null)
+            {
+                <span class="detail-index">Selected reference / @GetIndex(selectedSkill)</span>
+                <strong>@selectedSkill.Symbol</strong>
+                <h3>@selectedSkill.Name</h3>
+                <p>@selectedSkill.Description</p>
+                <dl><dt>Category</dt><dd>@selectedSkill.Category</dd></dl>
+                @if (selectedSkill.ProjectId is not null)
+                {
+                    <a class="skill-project-link" href="@($"/?section=projects#project-{selectedSkill.ProjectId}")">Used in @selectedSkill.ProjectName</a>
+                }
+            }
+            else
+            {
+                <span class="detail-index">Reference system / Ready</span>
+                <strong>∷</strong>
+                <h3>Select an element.</h3>
+                <p>Choose a technology to see how it fits into the current stack and where it has been used.</p>
+                <dl><dt>Reading</dt><dd>Index · Symbol · Discipline</dd></dl>
+            }
+        </aside>
+    </div>
 </section>
 
 @code {
-    [Parameter]
-    public bool Embedded { get; set; }
+    [Parameter] public bool Embedded { get; set; }
 
-    
     private readonly List<Skill> skills = new()
-{
-    new("C#", "C#", "ASP.NET Core development.", "Languages", "Galactic Slicer", "galactic-slicer"),
-    new("Ja", "Java", "Object-oriented programming.", "Languages"),
-    new("Py", "Python", "Machine learning and data analysis.",
-    "Languages", "Rocket League Skill Detection", "rocket-league-ml"),
-    new("JS", "JavaScript", "Interactive web applications.", "Languages"),
+    {
+        new("C#", "C#", "ASP.NET Core development and structured application design.", "Languages", "Galactic Slicer", "galactic-slicer"),
+        new("Ja", "Java", "Object-oriented programming and application fundamentals.", "Languages"),
+        new("Py", "Python", "Machine learning, scripting and data analysis.", "Languages", "Rocket League Skill Detection", "rocket-league-ml"),
+        new("JS", "JavaScript", "Interactive behavior for contemporary web applications.", "Languages"),
+        new("Ht", "HTML", "Semantic structure and accessible content architecture.", "Frontend"),
+        new("Cs", "CSS", "Responsive systems, composition and interface styling.", "Frontend"),
+        new("Re", "React", "Component-based user interfaces.", "Frontend"),
+        new("Nt", ".NET", "Backend services and web application development.", "Backend", "Galactic Slicer", "galactic-slicer"),
+        new("EF", "Entity Framework", "Database access, domain models and migrations.", "Backend", "Galactic Slicer", "galactic-slicer"),
+        new("SQL", "SQL", "Relational data modelling and database queries.", "Databases"),
+        new("Sq", "SQLite", "Lightweight relational database management.", "Databases"),
+        new("Git", "Git", "Version control and collaborative source workflows.", "Tools"),
+        new("Li", "Linux", "Operating systems, shell workflows and server fundamentals.", "Tools"),
+        new("Cy", "Cybersecurity", "Security principles, cryptography and resilient systems.", "Security")
+    };
 
-    new("Ht", "HTML", "Website structure.", "Frontend"),
-    new("Cs", "CSS", "Styling and responsive design.", "Frontend"),
-    new("Re", "React", "Component-based user interfaces.", "Frontend"),
-
-    new("Nt", ".NET", "Backend and web development.",
-    "Backend", "Galactic Slicer", "galactic-slicer"),
-    new("EF", "Entity Framework", "Database access and migrations.",
-    "Backend", "Galactic Slicer", "galactic-slicer"),
-
-    new("SQL", "SQL", "Database queries.", "Databases"),
-    new("Sq", "SQLite", "Relational database management.", "Databases"),
-
-    new("Git", "Git", "Version control.", "Tools"),
-    new("Li", "Linux", "Operating systems and terminal.", "Tools"),
-
-    new("Cy", "Cybersecurity", "Security principles and cryptography.", "Security")
-};
-
+    private readonly string[] categories = { "All", "Languages", "Frontend", "Backend", "Databases", "Tools", "Security" };
     private Skill? selectedSkill;
-
-    private void SelectSkill(Skill skill)
-    {
-        selectedSkill = skill;
-    }
-
-
-    private readonly string[] categories =
-    {
-    "All",
-    "Languages",
-    "Frontend",
-    "Backend",
-    "Databases",
-    "Tools",
-    "Security"
-};
-
     private string selectedCategory = "All";
-
-    private IEnumerable<Skill> FilteredSkills =>
-        selectedCategory == "All"
-            ? skills
-            : skills.Where(skill => skill.Category == selectedCategory);
-
-    private void SelectCategory(string category)
-    {
-        selectedCategory = category;
-        selectedSkill = null;
-    }
-
-
+    private IEnumerable<Skill> FilteredSkills => selectedCategory == "All" ? skills : skills.Where(skill => skill.Category == selectedCategory);
+    private string GetIndex(Skill skill) => (skills.IndexOf(skill) + 1).ToString("00");
+    private void SelectSkill(Skill skill) => selectedSkill = skill;
+    private void SelectCategory(string category) { selectedCategory = category; selectedSkill = null; }
 }
